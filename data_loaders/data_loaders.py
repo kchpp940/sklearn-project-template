@@ -1,30 +1,26 @@
 from base import BaseDataLoader
-from data_loaders import data_handler
 from sklearn.datasets import load_iris, load_diabetes
+from sklearn.model_selection import train_test_split
 
 
 class Classification(BaseDataLoader):
-    def __init__(self, data_path, shuffle, test_split, random_state, stratify, training):
+    def __init__(self, data_path, shuffle, test_split, random_state, stratify):
         '''set data_path in configs if data localy stored'''
 
         X, y = load_iris(return_X_y=True)
-        data_handler.X_data = X
-        data_handler.y_data = y
 
-        super().__init__(data_handler, shuffle, test_split, random_state, stratify, training)
+        super().__init__(X, y, None, None, shuffle, test_split, random_state, stratify)
+
 
 
 class Regression(BaseDataLoader):
-    def __init__(self, data_path, shuffle, test_split, random_state, stratify, training):
+    def __init__(self, data_path, shuffle, test_split, random_state, stratify):
         '''set data_path in configs if data localy stored'''
 
-        # Using scikit-learn built-in diabetes dataset (10 features, 442 samples).
-        # Replaces deprecated load_boston (removed in sklearn >= 1.2).
-        # Config PCA__n_components must be <= 10. See dataset_info in config_regression.json.
         X, y = load_diabetes(return_X_y=True)
-        data_handler.X_data = X
-        data_handler.y_data = y
-        data_handler.X_data_test = None
-        data_handler.y_data_test = None
+        X_train, X_test, y_train, y_test = train_test_split(X, y,
+                                                            test_size=0.2,
+                                                            random_state=1,
+                                                            shuffle=True)
 
-        super().__init__(data_handler, shuffle, test_split, random_state, stratify, training)
+        super().__init__(X_train, y_train, X_test, y_test, shuffle, test_split, random_state, stratify)

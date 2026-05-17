@@ -19,9 +19,6 @@ class ConfigParser:
         # load config file and apply modification
         self._config = _update_config(config, modification)
 
-        # Validate config before proceeding
-        _validate_config(self._config)
-
         # set save_dir where trained model and log will be saved.
         save_dir = Path(self.config['save_dir'])
 
@@ -135,29 +132,3 @@ def _set_by_path(tree, keys, value):
 def _get_by_path(tree, keys):
     """Access a nested object in tree by sequence of keys."""
     return reduce(getitem, keys, tree)
-
-
-def _validate_config(config):
-    """
-    Validate configuration before training starts.
-    Catches common mistakes like PCA/PLS n_components exceeding dataset feature count.
-    """
-    dataset_info = config.get('dataset_info', {})
-    n_features = dataset_info.get('n_features')
-    dataset_name = dataset_info.get('name', 'unknown')
-
-    if n_features is None:
-        return
-
-    tuned_parameters = config.get('tuned_parameters', [])
-    for param_group in tuned_parameters:
-        for param_name, param_values in param_group.items():
-            if '__n_components' in param_name:
-                for val in param_values:
-                    if isinstance(val, (int, float)) and val > n_features:
-                        raise ValueError(
-                            f"Invalid {param_name}={val} in tuned_parameters. "
-                            f"Dataset '{dataset_name}' has only {n_features} features, "
-                            f"so n_components must be <= {n_features}. "
-                            f"See dataset_info in config file."
-                        )

@@ -2,38 +2,51 @@ from sklearn.model_selection import train_test_split
 from sklearn.utils import shuffle as shuffle_data
 
 class BaseDataLoader():
-    def __init__(self, data_handler, shuffle, test_split, random_state, stratify, training):
-        dh = data_handler
+    def __init__(self, X_data, y_data, X_data_test, y_data_test, shuffle, test_split, random_state, stratify):
+        self.X_data = X_data
+        self.y_data = y_data
+        self.X_data_test = X_data_test
+        self.y_data_test = y_data_test
 
-        if dh.X_data_test is dh.y_data_test is None:
+        if self.X_data_test is self.y_data_test is None:
             if 0 < test_split < 1:
-                stratify = dh.y_data if stratify else None
-                X_train, X_test, y_train, y_test = train_test_split(dh.X_data,
-                                                                    dh.y_data,
+                stratify = self.y_data if stratify else None
+                X_train, X_test, y_train, y_test = train_test_split(self.X_data,
+                                                                    self.y_data,
                                                                     test_size=test_split,
                                                                     random_state=random_state,
                                                                     shuffle=shuffle,
                                                                     stratify=stratify)
-                self.X_out, self.y_out = (X_train, y_train) if training else (X_test, y_test)
+                self.X_train, self.y_train = X_train, y_train
+                self.X_test, self.y_test = X_test, y_test
                 print("Training and test sets created regarding defined test_split percentage.")
             else:
-                self.X_out, self.y_out = dh.X_data, dh.y_data
+                self.X_train, self.y_train = self.X_data, self.y_data
+                self.X_test, self.y_test = self.X_data, self.y_data
                 if shuffle:
-                    self.X_out, self.y_out = shuffle_data(self.X_out, self.y_out, random_state=random_state)
+                    self.X_train, self.y_train = shuffle_data(self.X_train, self.y_train, random_state=random_state)
                 print("Whole dataset is used for training.")
 
-        elif dh.X_data_test is not None and dh.y_data_test is not None:
-            self.X_out, self.y_out = (dh.X_data, dh.y_data) if training \
-                            else (dh.X_data_test, dh.y_data_test)
+        elif self.X_data_test is not None and self.y_data_test is not None:
+            self.X_train, self.y_train = self.X_data, self.y_data
+            self.X_test, self.y_test = self.X_data_test, self.y_data_test
             if shuffle:
-                self.X_out, self.y_out = shuffle_data(self.X_out, self.y_out, random_state=random_state)
-            print("For training and testing separate datasets configured in data_handler will be used.")
+                self.X_train, self.y_train = shuffle_data(self.X_train, self.y_train, random_state=random_state)
+                self.X_test, self.y_test = shuffle_data(self.X_test, self.y_test, random_state=random_state)
+            print("For training and testing separate datasets configured will be used.")
         else:
-            raise ValueError('data_handler not configured properly.')
+            raise ValueError('Data not configured properly.')
+
+    def get_train_data(self):
+        print(f"Number of training instances: {len(self.X_train)}")
+        return self.X_train, self.y_train
+
+    def get_test_data(self):
+        print(f"Number of test instances: {len(self.X_test)}")
+        return self.X_test, self.y_test
 
     def get_data(self):
-        print(f"Number of loaded data instances: {len(self.X_out)}")
-        return self.X_out, self.y_out
+        return self.get_train_data()
 
 
 

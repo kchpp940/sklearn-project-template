@@ -78,10 +78,7 @@ python -m pip install -r requirements.txt
   ```
 
 ## Usage
-Models in this repo are trained on two well-known datasets: iris (classification) and diabetes (regression).
-
-- **Classification**: [Iris dataset](https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_iris.html) — 4 features, 3 classes
-- **Regression**: [Diabetes dataset](https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_diabetes.html) — 10 features, continuous target (replaces deprecated `load_boston`)
+Models in this repo are trained on two well-known datasets: iris and boston. First is used for classification and second for regression problem.
 
 Run classification:
    ```sh
@@ -233,14 +230,27 @@ number of repeats in cross validation option is `('cross_validation', 'args', 'n
 
 * **Usage**
 
-    Loaded data must be assigned to data_handler (dh) in appropriate manner. If dh.X_data_test and dh.y_data_test are not assigned in advance, train/test split could be created by base data loader. In case `"test_split":0.0` is set in config file, whole dataset is used for training. Another option is to assign both train and test sets as shown below. In this case train data will be used for optimization and test data will be used for evaluation of a model.
+    Inherit `BaseDataLoader` and pass your data directly to the parent constructor. The loader instance holds its own data state, so multiple loader instances are fully independent.
+
+    If you only have a single dataset, pass `X_data` and `y_data` with `X_data_test=None, y_data_test=None`. The base loader will create train/test split according to the `test_split` parameter from config.
+
+    If you have pre-split data, pass both `X_data, y_data` (training set) and `X_data_test, y_data_test` (test set) directly.
 
     ```python
-    data_handler.X_data = X_train
-    data_handler.y_data = y_train
-    data_handler.X_data_test = X_test
-    data_handler.y_data_test = y_test
+    from base import BaseDataLoader
+    from sklearn.model_selection import train_test_split
+
+    class MyDataLoader(BaseDataLoader):
+        def __init__(self, data_path, shuffle, test_split, random_state, stratify):
+            X, y = load_my_data()
+            X_train, X_test, y_train, y_test = train_test_split(
+                X, y, test_size=0.2, random_state=1, shuffle=True
+            )
+            super().__init__(X_train, y_train, X_test, y_test,
+                           shuffle, test_split, random_state, stratify)
     ```
+
+    After instantiation, use `loader.get_train_data()` and `loader.get_test_data()` to access the data.
 * **Example**
 
   Please refer to `data_loaders/data_loaders.py` for data loading example.
@@ -264,16 +274,6 @@ number of repeats in cross validation option is `('cross_validation', 'args', 'n
 * **Example**
 
   Please refer to `optimizers/optimizers.py` for optimizer example.
-
-* **Report Metrics**
-
-  Classification reports include precision, recall, f1-score, and support per class (via `classification_report`).
-
-  Regression reports include four standard metrics:
-  - **MAE** (Mean Absolute Error)
-  - **MSE** (Mean Squared Error)
-  - **RMSE** (Root Mean Squared Error)
-  - **R²** (Coefficient of Determination)
 
 ### Model
 * **Writing your own model**
