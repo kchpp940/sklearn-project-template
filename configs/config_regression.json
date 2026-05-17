@@ -1,6 +1,13 @@
 {
     "name": "Regression",
 
+    "dataset_info": {
+        "name": "diabetes",
+        "n_samples": 442,
+        "n_features": 10,
+        "note": "PCA__n_components must be <= n_features (10). Replaces deprecated load_boston."
+    },
+
     "model": {
         "type": "Model",
         "args": {
@@ -11,7 +18,7 @@
     },
 
     "tuned_parameters":[{
-                        "PCA__n_components": [5,10],
+                        "PCA__n_components": [3, 5],
                         "ridge__solver": ["svd", "cholesky", "lsqr", "sag"],
                         "ridge__alpha": ["RS", 1e-5, 100],
                         "ridge__fit_intercept": [true, false]
@@ -43,8 +50,8 @@
         "type": "Regression",
         "args":{
             "data_path": "data/path-to-file",
-            "shuffle": false,
-            "test_split": 0.0,
+            "shuffle": true,
+            "test_split": 0.2,
             "stratify": false,
             "random_state":1
         }

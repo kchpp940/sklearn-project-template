@@ -1,6 +1,13 @@
 {
     "name": "Classification",
 
+    "dataset_info": {
+        "name": "iris",
+        "n_samples": 150,
+        "n_features": 4,
+        "n_classes": 3
+    },
+
     "model": {
         "type": "Model",
         "args": {

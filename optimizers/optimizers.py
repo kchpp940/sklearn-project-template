@@ -1,6 +1,6 @@
 import numpy as np
 from base import BaseOptimizer
-from sklearn.metrics import classification_report, mean_absolute_error
+from sklearn.metrics import classification_report, mean_absolute_error, mean_squared_error, r2_score
 
 
 class OptimizerClassification(BaseOptimizer):
@@ -120,9 +120,18 @@ class OptimizerRegression(BaseOptimizer):
         return train_report
 
     def create_test_report(self, y_test, y_pred):
+        # Standard regression metrics: MAE, MSE, RMSE, R2
+        # Keep this list in sync with README "Report Metrics" section
         mae = mean_absolute_error(y_test, y_pred)
-        test_report = f"True Values:\n {y_test}"
+        mse = mean_squared_error(y_test, y_pred)
+        rmse = np.sqrt(mse)
+        r2 = r2_score(y_test, y_pred)
+        test_report = f"### Regression Test Report ###\n"
+        test_report += f"MAE:  {mae:.4f}\n"
+        test_report += f"MSE:  {mse:.4f}\n"
+        test_report += f"RMSE: {rmse:.4f}\n"
+        test_report += f"R2:   {r2:.4f}\n"
+        test_report += f"\n True Values:\n {y_test}"
         test_report += f"\n Pred Values:\n {y_pred}"
-        test_report += f"\n MAE: \n {mae}"
         print(test_report)
         return test_report

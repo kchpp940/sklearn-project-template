@@ -78,7 +78,10 @@ python -m pip install -r requirements.txt
   ```
 
 ## Usage
-Models in this repo are trained on two well-known datasets: iris and boston. First is used for classification and second for regression problem.
+Models in this repo are trained on two well-known datasets: iris (classification) and diabetes (regression).
+
+- **Classification**: [Iris dataset](https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_iris.html) — 4 features, 3 classes
+- **Regression**: [Diabetes dataset](https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_diabetes.html) — 10 features, continuous target (replaces deprecated `load_boston`)
 
 Run classification:
    ```sh
@@ -261,6 +264,16 @@ number of repeats in cross validation option is `('cross_validation', 'args', 'n
 * **Example**
 
   Please refer to `optimizers/optimizers.py` for optimizer example.
+
+* **Report Metrics**
+
+  Classification reports include precision, recall, f1-score, and support per class (via `classification_report`).
+
+  Regression reports include four standard metrics:
+  - **MAE** (Mean Absolute Error)
+  - **MSE** (Mean Squared Error)
+  - **RMSE** (Root Mean Squared Error)
+  - **R²** (Coefficient of Determination)
 
 ### Model
 * **Writing your own model**
