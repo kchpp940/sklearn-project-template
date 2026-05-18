@@ -21,9 +21,7 @@ def main(config):
         'scoring': scoring,
         'cv': cross_val
     }
-    search_type = config['search_method']['type']
-    param_key, param_value = modify_params(config['tuned_parameters'], search_type, model)
-    search_method_params[param_key] = param_value
+    search_method_params, search_type = modify_params(search_method_params, config)
     search_method = config.init_obj('search_method', get_lib(search_type), **search_method_params)
 
     Optimizer = config.import_module('optimizer', optimizers_)
@@ -44,6 +42,7 @@ def main(config):
         y_pred = model.predict(X_test)
         test_report = optim.create_test_report(y_test, y_pred)
         optim.save_report(test_report, 'report_test.txt')
+        optim.add_test_metrics_to_summary(y_test, y_pred)
 
 
 if __name__ == '__main__':
