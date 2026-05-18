@@ -14,10 +14,6 @@ class BaseOptimizer():
         self.debug = config.debug
         self.config = config
 
-    def get_data_schema(self, feature_names=None):
-        from utils import extract_data_schema
-        return extract_data_schema(self.X_train, feature_names)
-
     def _perform_grid_search(self):
         # sorted(sklearn.metrics.SCORERS.keys()) -> get available metrics
         self.search_method.fit(self.X_train, self.y_train)
@@ -48,10 +44,10 @@ class BaseOptimizer():
 
     def _debug_false(self):
         gs = self._perform_grid_search()
-        self.best_model_ = self.fitted_model(gs)
-        self.train_report_ = self.create_train_report(gs)
-        self._save_model(self.best_model_)
-        self.save_report(self.train_report_, "report_train.txt")
+        model = self.fitted_model(gs)
+        train_report = self.create_train_report(gs)
+        self._save_model(model)
+        self.save_report(train_report, "report_train.txt")
 
     def _debug_true(self):
         x = self.X_train

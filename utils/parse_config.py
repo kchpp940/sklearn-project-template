@@ -5,6 +5,7 @@ from functools import reduce, partial
 from operator import getitem
 from datetime import datetime
 from utils import read_json, write_json
+from utils.config_schema import validate_config
 
 
 class ConfigParser:
@@ -18,6 +19,9 @@ class ConfigParser:
         """
         # load config file and apply modification
         self._config = _update_config(config, modification)
+
+        # validate config schema before proceeding
+        validate_config(self._config)
 
         # set save_dir where trained model and log will be saved.
         save_dir = Path(self.config['save_dir'])

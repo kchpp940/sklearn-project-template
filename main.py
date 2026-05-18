@@ -2,7 +2,8 @@ import os
 import glob
 import argparse
 import collections
-from utils import ConfigParser, read_json, modify_params, get_lib, RunArtifacts
+import sys
+from utils import ConfigParser, read_json, modify_params, get_lib, ConfigValidationError
 import data_loaders.data_loaders as data_loaders_
 import models.models as models_
 import optimizers.optimizers as optimizers_
@@ -34,21 +35,14 @@ def main(config):
 
     optim.optimize()
 
-    artifacts = RunArtifacts.from_config(config)
-    artifacts.save_all(
-        config=config.config,
-        model=optim.load_model(),
-        data_schema=optim.get_data_schema(),
-        train_report=getattr(optim, 'train_report_', None)
-    )
 
     if config['test_model']:
         data_loader = config.init_obj('data_loader', data_loaders_, **{'training':False})
         X_test, y_test = data_loader.get_data()
-        model = artifacts.load_model()
+        model = optim.load_model()
         y_pred = model.predict(X_test)
         test_report = optim.create_test_report(y_test, y_pred)
-        artifacts.save_report(test_report, 'report_test.txt')
+        optim.save_report(test_report, 'report_test.txt')
 
 
 if __name__ == '__main__':
@@ -62,8 +56,12 @@ if __name__ == '__main__':
     options = [
         CustomArgs(['-cv', '--cross_validation'], type=int, target='cross_validation;args;n_repeats'),
     ]
-    config = ConfigParser.from_args(args, options)
-    main(config)
+    try:
+        config = ConfigParser.from_args(args, options)
+        main(config)
+    except ConfigValidationError as e:
+        print(str(e), file=sys.stderr)
+        sys.exit(1)
 
 
     # configs_list = glob.glob(os.path.join("configs", "*.json"))
