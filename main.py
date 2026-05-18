@@ -21,7 +21,9 @@ def main(config):
         'scoring': scoring,
         'cv': cross_val
     }
-    search_method_params, search_type = modify_params(search_method_params, config)
+    search_type = config['search_method']['type']
+    param_key, param_value = modify_params(config['tuned_parameters'], search_type, model)
+    search_method_params[param_key] = param_value
     search_method = config.init_obj('search_method', get_lib(search_type), **search_method_params)
 
     Optimizer = config.import_module('optimizer', optimizers_)

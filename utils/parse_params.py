@@ -6,9 +6,20 @@ import sklearn.model_selection as model_selection_
 import skopt as skopt_
 from skopt.space import Real, Categorical, Integer
 
-def modify_params(search_method_params, config):
-    tuned_parameters = config["tuned_parameters"]
-    search_type = config["search_method"]["type"]
+
+def _validate_tuned_parameters(pipeline, tuned_parameters):
+    valid_params = set(pipeline.get_params().keys())
+    for param_group in tuned_parameters:
+        for param_name in param_group:
+            if param_name not in valid_params:
+                raise ValueError(
+                    f"Parameter '{param_name}' in tuned_parameters is not valid. "
+                    f"Available parameters: {sorted(valid_params)}"
+                )
+
+
+def modify_params(tuned_parameters, search_type, pipeline):
+    _validate_tuned_parameters(pipeline, tuned_parameters)
 
     assert search_type == "GridSearchCV" or \
             search_type == "RandomizedSearchCV" or \
@@ -18,7 +29,8 @@ def modify_params(search_method_params, config):
             f"Search type {search_type} not supported."
 
     if "Grid" in search_type:
-        search_method_params['param_grid'] = tuned_parameters
+        param_key = 'param_grid'
+        param_value = tuned_parameters
 
     elif search_type == "BayesSearchCV":
         for method_name in tuned_parameters[0]:
@@ -29,7 +41,8 @@ def modify_params(search_method_params, config):
                 tuned_parameters[0][method_name] = Integer(temp[1], temp[2], prior="uniform")
             else:
                 tuned_parameters[0][method_name] = Categorical(temp)
-        search_method_params['search_spaces'] = tuned_parameters
+        param_key = 'search_spaces'
+        param_value = tuned_parameters
 
     else:
         for method_name in tuned_parameters[0]:
@@ -38,9 +51,10 @@ def modify_params(search_method_params, config):
                 tuned_parameters[0][method_name] = loguniform(temp[1], temp[2])
             elif len(temp) == 3 and temp[0] == 'RSI':
                 tuned_parameters[0][method_name] = randint(temp[1], temp[2])
-        search_method_params['param_distributions'] = tuned_parameters
+        param_key = 'param_distributions'
+        param_value = tuned_parameters
 
-    return search_method_params, search_type
+    return param_key, param_value
 
 
 def get_lib(search_type):

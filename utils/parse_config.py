@@ -5,7 +5,6 @@ from functools import reduce, partial
 from operator import getitem
 from datetime import datetime
 from utils import read_json, write_json
-from .artifact_manager import ArtifactManager
 
 
 class ConfigParser:
@@ -32,8 +31,8 @@ class ConfigParser:
         exist_ok = run_id == ''
         self.save_dir.mkdir(parents=True, exist_ok=exist_ok)
 
-        self._artifact_manager = ArtifactManager(self.save_dir)
-        self._artifact_manager.save_config(self.config)
+        # save updated config file to the checkpoint dir
+        write_json(self.config, self.save_dir / 'config.json')
 
         self._debug = self.config['debug']
 
@@ -108,10 +107,6 @@ class ConfigParser:
     @property
     def debug(self):
         return self._debug
-
-    @property
-    def artifact_manager(self):
-        return self._artifact_manager
 
 # helper functions to update config dict with custom cli options
 def _update_config(config, modification):

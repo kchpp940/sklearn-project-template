@@ -1,8 +1,8 @@
 import os
+import pickle
 from sklearn.utils import shuffle
 import numpy as np
 from abc import abstractmethod
-from utils import DataSchema, PredictionExamples
 
 
 class BaseOptimizer():
@@ -10,24 +10,31 @@ class BaseOptimizer():
         self.X_train, self.y_train = data_loader.get_data()
         self.model = model
         self.search_method = search_method
-        self.artifact_manager = config.artifact_manager
+        self.save_dir = config.save_dir
         self.debug = config.debug
         self.config = config
 
     def _perform_grid_search(self):
+        # sorted(sklearn.metrics.SCORERS.keys()) -> get available metrics
         self.search_method.fit(self.X_train, self.y_train)
         return self.search_method
 
     def _save_model(self, model):
-        self.artifact_manager.save_model(model)
+        save_path = os.path.join(self.save_dir, "model.pkl")
+        with open(save_path,'wb') as f:
+            pickle.dump(model, f)
 
     def load_model(self):
-        model = self.artifact_manager.load_model()
-        print(model)
+        load_path = os.path.join(self.save_dir, "model.pkl")
+        with open(load_path, 'rb') as f:
+            model = pickle.load(f)
+            print(model)
         return model
 
     def save_report(self, report, name_txt):
-        self.artifact_manager.save_report(report, name_txt)
+        save_path = os.path.join(self.save_dir, name_txt)
+        with open(save_path, "w") as text_file:
+            text_file.write(report)
 
     def optimize(self):
         if self.debug:
@@ -41,12 +48,6 @@ class BaseOptimizer():
         train_report = self.create_train_report(gs)
         self._save_model(model)
         self.save_report(train_report, "report_train.txt")
-
-        schema = DataSchema.from_training_data(self.X_train, self.config.config)
-        self.artifact_manager.save_data_schema(schema)
-
-        examples = PredictionExamples.from_schema(schema)
-        self.artifact_manager.save_prediction_examples(examples)
 
     def _debug_true(self):
         x = self.X_train
