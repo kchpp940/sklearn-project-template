@@ -1,8 +1,8 @@
 import os
+import pickle
 from sklearn.utils import shuffle
 import numpy as np
 from abc import abstractmethod
-from utils import RunArtifacts
 
 
 class BaseOptimizer():
@@ -13,11 +13,28 @@ class BaseOptimizer():
         self.save_dir = config.save_dir
         self.debug = config.debug
         self.config = config
-        self.artifacts = RunArtifacts(config.save_dir)
 
     def _perform_grid_search(self):
+        # sorted(sklearn.metrics.SCORERS.keys()) -> get available metrics
         self.search_method.fit(self.X_train, self.y_train)
         return self.search_method
+
+    def _save_model(self, model):
+        save_path = os.path.join(self.save_dir, "model.pkl")
+        with open(save_path,'wb') as f:
+            pickle.dump(model, f)
+
+    def load_model(self):
+        load_path = os.path.join(self.save_dir, "model.pkl")
+        with open(load_path, 'rb') as f:
+            model = pickle.load(f)
+            print(model)
+        return model
+
+    def save_report(self, report, name_txt):
+        save_path = os.path.join(self.save_dir, name_txt)
+        with open(save_path, "w") as text_file:
+            text_file.write(report)
 
     def optimize(self):
         if self.debug:
@@ -29,34 +46,13 @@ class BaseOptimizer():
         gs = self._perform_grid_search()
         model = self.fitted_model(gs)
         train_report = self.create_train_report(gs)
-        self.save_model(model)
-        self.save_data_schema()
-        self.save_prediction_examples()
+        self._save_model(model)
         self.save_report(train_report, "report_train.txt")
-
-    def save_model(self, model):
-        self.artifacts.save_model(model)
-
-    def load_model(self):
-        return self.artifacts.load_model()
-
-    def save_data_schema(self):
-        from utils.run_artifacts import DataSchema
-        schema = DataSchema.from_training_data(self.X_train, self.config.config)
-        self.artifacts.save_data_schema(schema)
-
-    def save_prediction_examples(self):
-        schema = self.artifacts.load_data_schema()
-        from utils.run_artifacts import PredictionExamples
-        examples = PredictionExamples.from_schema(schema)
-        self.artifacts.save_prediction_examples(examples)
-
-    def save_report(self, report, name_txt):
-        self.artifacts.save_report(report, name_txt)
 
     def _debug_true(self):
         x = self.X_train
         y = self.y_train
+        # for each parameter take just the first element from param_grid
         if hasattr(self.search_method, "param_grid"):
             param_grid = self.search_method.param_grid[0].copy()
             for param in param_grid.keys():
@@ -84,11 +80,16 @@ class BaseOptimizer():
         quit()
 
     def create_train_report(self, cor):
+        '''Should return report from training'''
         return "Train report not configured."
 
     def create_test_report(self, y_test, y_pred):
+        '''Should return report from testing'''
         return "Test report not configured."
 
     @abstractmethod
     def fitted_model(self, cor):
+        '''Should return fitted model'''
         raise NotImplementedError
+
+
