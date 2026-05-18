@@ -1,10 +1,8 @@
 import os
 import pickle
-from datetime import datetime
 from sklearn.utils import shuffle
 import numpy as np
 from abc import abstractmethod
-from utils import write_json
 
 
 class BaseOptimizer():
@@ -15,42 +13,10 @@ class BaseOptimizer():
         self.save_dir = config.save_dir
         self.debug = config.debug
         self.config = config
-        self.data_loader = data_loader
-        self.run_summary = {
-            "experiment_info": {
-                "name": config["name"],
-                "run_id": os.path.basename(str(config.save_dir)),
-                "timestamp": datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-            },
-            "dataset_info": self._build_dataset_info(config),
-            "model_info": {
-                "type": config["model"]["type"],
-                "pipeline": config["model"]["args"]["pipeline"],
-                "unions": config["model"]["args"]["unions"]
-            },
-            "search_method": {
-                "type": config["search_method"]["type"],
-                "args": config["search_method"]["args"]
-            },
-            "score_config": {
-                "direction": None,
-                "metric": None
-            },
-            "best_params": {},
-            "metrics": {
-                "train": {},
-                "test": {}
-            },
-            "model_path": os.path.join(str(config.save_dir), "model.pkl")
-        }
 
-    def _build_dataset_info(self, config):
-        info = {
-            "type": config["data_loader"]["type"],
-            "n_train_samples": len(self.y_train),
-            "n_features": self.X_train.shape[1]
-        }
-        return info
+    def get_data_schema(self, feature_names=None):
+        from utils import extract_data_schema
+        return extract_data_schema(self.X_train, feature_names)
 
     def _perform_grid_search(self):
         # sorted(sklearn.metrics.SCORERS.keys()) -> get available metrics
@@ -74,20 +40,6 @@ class BaseOptimizer():
         with open(save_path, "w") as text_file:
             text_file.write(report)
 
-    def save_run_summary(self):
-        save_path = os.path.join(self.save_dir, "run_summary.json")
-        write_json(self.run_summary, save_path)
-        print(f"Run summary saved to: {save_path}")
-
-    def update_train_metrics(self, best_score, best_score_std):
-        self.run_summary["metrics"]["train"] = {
-            "best_score": float(best_score),
-            "best_score_std": float(best_score_std)
-        }
-
-    def update_test_metrics(self, y_test, y_pred):
-        pass
-
     def optimize(self):
         if self.debug:
             self._debug_true()
@@ -96,11 +48,10 @@ class BaseOptimizer():
 
     def _debug_false(self):
         gs = self._perform_grid_search()
-        model = self.fitted_model(gs)
-        train_report = self.create_train_report(gs)
-        self._save_model(model)
-        self.save_report(train_report, "report_train.txt")
-        self.save_run_summary()
+        self.best_model_ = self.fitted_model(gs)
+        self.train_report_ = self.create_train_report(gs)
+        self._save_model(self.best_model_)
+        self.save_report(self.train_report_, "report_train.txt")
 
     def _debug_true(self):
         x = self.X_train

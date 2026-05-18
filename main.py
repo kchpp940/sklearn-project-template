@@ -2,7 +2,7 @@ import os
 import glob
 import argparse
 import collections
-from utils import ConfigParser, read_json, modify_params, get_lib
+from utils import ConfigParser, read_json, modify_params, get_lib, RunArtifacts
 import data_loaders.data_loaders as data_loaders_
 import models.models as models_
 import optimizers.optimizers as optimizers_
@@ -34,15 +34,21 @@ def main(config):
 
     optim.optimize()
 
+    artifacts = RunArtifacts.from_config(config)
+    artifacts.save_all(
+        config=config.config,
+        model=optim.load_model(),
+        data_schema=optim.get_data_schema(),
+        train_report=getattr(optim, 'train_report_', None)
+    )
 
     if config['test_model']:
         data_loader = config.init_obj('data_loader', data_loaders_, **{'training':False})
         X_test, y_test = data_loader.get_data()
-        model = optim.load_model()
+        model = artifacts.load_model()
         y_pred = model.predict(X_test)
         test_report = optim.create_test_report(y_test, y_pred)
-        optim.save_report(test_report, 'report_test.txt')
-        optim.save_run_summary()
+        artifacts.save_report(test_report, 'report_test.txt')
 
 
 if __name__ == '__main__':
