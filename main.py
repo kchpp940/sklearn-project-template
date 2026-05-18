@@ -59,6 +59,7 @@ if __name__ == '__main__':
     main(config)
 
 
+
     # configs_list = glob.glob(os.path.join("configs", "*.json"))
     # for cfg_fname in configs_list:
     #     config = read_json(cfg_fname)

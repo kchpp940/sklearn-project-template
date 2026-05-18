@@ -23,9 +23,10 @@ class ConfigParser:
         save_dir = Path(self.config['save_dir'])
 
         exper_name = self.config['name']
-        if run_id is None: # use timestamp as default run-id
+        config_suffix = self._generate_config_suffix()
+        if run_id is None:
             run_id = datetime.now().strftime(r'%m%d_%H%M%S')
-        self._save_dir = save_dir / exper_name / run_id
+        self._save_dir = save_dir / exper_name / f"{config_suffix}_{run_id}"
 
         # make directory for saving checkpoints and log.
         exist_ok = run_id == ''
@@ -35,6 +36,35 @@ class ConfigParser:
         write_json(self.config, self.save_dir / 'config.json')
 
         self._debug = self.config['debug']
+
+    def _generate_config_suffix(self):
+        """Generate a short summary string from config for directory naming."""
+        parts = []
+
+        search_method = self.config.get('search_method', {})
+        search_type = search_method.get('type', '')
+        if search_type:
+            parts.append(search_type.replace('CV', ''))
+
+        random_states = []
+        cv_args = self.config.get('cross_validation', {}).get('args', {})
+        if 'random_state' in cv_args:
+            random_states.append(f"cv{cv_args['random_state']}")
+
+        data_loader_args = self.config.get('data_loader', {}).get('args', {})
+        if 'random_state' in data_loader_args:
+            random_states.append(f"dl{data_loader_args['random_state']}")
+
+        if random_states:
+            parts.append('_'.join(random_states))
+
+        score = self.config.get('score', '')
+        if score:
+            score_parts = score.split()
+            if len(score_parts) >= 2:
+                parts.append(score_parts[1][:8])
+
+        return '_'.join(parts) if parts else 'run'
 
 
     @classmethod
