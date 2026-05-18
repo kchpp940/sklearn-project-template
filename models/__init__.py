@@ -13,8 +13,8 @@ methods_dict = {
     'ridge': Ridge,
     'pf': PolynomialFeatures,
     'scaler': StandardScaler,
-    'PLS':PLSRegressionWrapper,
-    'savgol':SavgolWrapper,
-    'SVC':SVC,
-    'PCA':PCA
+    'PLS': PLSRegressionWrapper,
+    'savgol': SavgolWrapper,
+    'SVC': SVC,
+    'PCA': PCA
 }

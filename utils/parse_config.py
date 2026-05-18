@@ -4,7 +4,6 @@ from pathlib import Path
 from functools import reduce, partial
 from operator import getitem
 from datetime import datetime
-from sklearn.metrics import get_scorer_names
 from utils import read_json, write_json
 
 
@@ -36,42 +35,6 @@ class ConfigParser:
         write_json(self.config, self.save_dir / 'config.json')
 
         self._debug = self.config['debug']
-
-        self._mnt, self._scoring = self._parse_score_config()
-
-    def _parse_score_config(self):
-        score_str = self.config.get('score', '').strip()
-        if not score_str:
-            raise ValueError("'score' configuration is required. Format: 'max metric_name' or 'min metric_name'")
-
-        parts = score_str.split()
-        if len(parts) != 2:
-            raise ValueError(
-                f"Invalid score format: '{score_str}'. Expected format: 'max metric_name' or 'min metric_name'"
-            )
-
-        mnt, scoring = parts[0].lower(), parts[1]
-
-        if mnt not in ('max', 'min'):
-            raise ValueError(
-                f"Invalid optimization direction: '{mnt}'. Must be 'max' or 'min'"
-            )
-
-        valid_scorers = get_scorer_names()
-        if scoring not in valid_scorers:
-            raise ValueError(
-                f"Invalid scoring metric: '{scoring}'. Valid metrics are: {', '.join(sorted(valid_scorers))}"
-            )
-
-        return mnt, scoring
-
-    @property
-    def mnt(self):
-        return self._mnt
-
-    @property
-    def scoring(self):
-        return self._scoring
 
 
     @classmethod

@@ -50,11 +50,20 @@ class BaseOptimizer():
         self.save_report(train_report, "report_train.txt")
 
     def _debug_true(self):
+        from utils import validate_pipeline_params
+
         x = self.X_train
         y = self.y_train
         # for each parameter take just the first element from param_grid
         if hasattr(self.search_method, "param_grid"):
-            param_grid = self.search_method.param_grid[0].copy()
+            param_grid = self.search_method.param_grid
+            validate_pipeline_params(
+                self.model,
+                param_grid,
+                config_name=self.config.config.get('name', '')
+            )
+
+            param_grid = param_grid[0].copy()
             for param in param_grid.keys():
                 param_grid[param] = param_grid[param][0]
 

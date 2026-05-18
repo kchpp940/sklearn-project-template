@@ -6,7 +6,10 @@ import sklearn.model_selection as model_selection_
 import skopt as skopt_
 from skopt.space import Real, Categorical, Integer
 
+
 def modify_params(search_method_params, config):
+    from utils import validate_pipeline_params
+    
     tuned_parameters = config["tuned_parameters"]
     search_type = config["search_method"]["type"]
 
@@ -16,6 +19,13 @@ def modify_params(search_method_params, config):
             search_type == "HalvingGridSearchCV" or \
             search_type == "BayesSearchCV" , \
             f"Search type {search_type} not supported."
+
+    if 'estimator' in search_method_params:
+        validate_pipeline_params(
+            search_method_params['estimator'],
+            tuned_parameters,
+            config_name=config.get('name', '')
+        )
 
     if "Grid" in search_type:
         search_method_params['param_grid'] = tuned_parameters

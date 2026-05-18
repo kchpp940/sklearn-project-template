@@ -143,7 +143,7 @@ Config files are in `.json` format. Example of such config is shown below:
         }
     },
 
-    "score": "max balanced_accuracy",     // optimization direction and metric, format: "max|min metric_name"
+    "score": "max balanced_accuracy",     // mode and metrics used for scoring
     "test_model": true,     // if model is tested after training
     "debug": false,         // debug model architecture
     "save_dir": "saved/"    // directory of saved reports, models and configs
@@ -151,34 +151,7 @@ Config files are in `.json` format. Example of such config is shown below:
 
 ```
 
-### Score configuration format
-
-The `score` field specifies the optimization direction and evaluation metric. It must follow the format:
-
-```
-"<direction> <metric>"
-```
-
-- **direction**: Must be either `max` (maximize the metric) or `min` (minimize the metric). Case-insensitive.
-- **metric**: Must be a valid scikit-learn scoring metric name.
-
-**Valid examples:**
-```json
-"score": "max balanced_accuracy"
-"score": "max neg_mean_absolute_error"
-"score": "min neg_mean_squared_error"
-"score": "MAX accuracy"
-```
-
-**Common classification metrics:**
-`accuracy`, `balanced_accuracy`, `f1`, `f1_macro`, `f1_micro`, `precision`, `recall`, `roc_auc`, `matthews_corrcoef`
-
-**Common regression metrics:**
-`neg_mean_absolute_error`, `neg_mean_squared_error`, `neg_root_mean_squared_error`, `r2`, `explained_variance`
-
-> **Note**: For regression metrics that are errors (lower is better), use the `neg_` prefixed versions with `max` direction, or use the non-prefixed name with `min` direction. All valid scorer names can be found in [scikit-learn documentation](https://scikit-learn.org/stable/modules/model_evaluation.html).
-
-Additional parameters can be added to config file. See `scikit-learn` documentation for description of tuned parameters, search method and cross validation.
+Additional parameters can be added to config file. See `scikit-learn` documentation for description of tuned parameters, search method and cross validation. Possible metrics for model evaluation could be found [here](https://scikit-learn.org/stable/modules/model_evaluation.html).
 
 ### Pipeline
 Methods added to config pipeline must be first defined in `models/__init__.py` file. For previous example of config file the following must be added:
