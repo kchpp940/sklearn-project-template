@@ -2,8 +2,7 @@ import os
 import glob
 import argparse
 import collections
-import sys
-from utils import ConfigParser, read_json, modify_params, get_lib, ConfigValidationError
+from utils import ConfigParser, read_json, modify_params, get_lib
 import data_loaders.data_loaders as data_loaders_
 import models.models as models_
 import optimizers.optimizers as optimizers_
@@ -56,12 +55,8 @@ if __name__ == '__main__':
     options = [
         CustomArgs(['-cv', '--cross_validation'], type=int, target='cross_validation;args;n_repeats'),
     ]
-    try:
-        config = ConfigParser.from_args(args, options)
-        main(config)
-    except ConfigValidationError as e:
-        print(str(e), file=sys.stderr)
-        sys.exit(1)
+    config = ConfigParser.from_args(args, options)
+    main(config)
 
 
     # configs_list = glob.glob(os.path.join("configs", "*.json"))
