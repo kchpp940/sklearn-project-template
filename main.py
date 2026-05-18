@@ -42,6 +42,7 @@ def main(config):
         y_pred = model.predict(X_test)
         test_report = optim.create_test_report(y_test, y_pred)
         optim.save_report(test_report, 'report_test.txt')
+        optim.save_run_summary()
 
 
 if __name__ == '__main__':
@@ -57,7 +58,6 @@ if __name__ == '__main__':
     ]
     config = ConfigParser.from_args(args, options)
     main(config)
-
 
 
     # configs_list = glob.glob(os.path.join("configs", "*.json"))
