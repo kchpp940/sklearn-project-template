@@ -2,7 +2,7 @@ import os
 import glob
 import argparse
 import collections
-from utils import ConfigParser, read_json, modify_params, get_lib
+from utils import ConfigParser, read_json, modify_params, get_lib, RunArtifacts
 import data_loaders.data_loaders as data_loaders_
 import models.models as models_
 import optimizers.optimizers as optimizers_
@@ -33,6 +33,17 @@ def main(config):
                       config=config)
 
     optim.optimize()
+
+    artifacts = RunArtifacts(config.save_dir)
+    run_summary = {
+        "name": config.config.get('name', 'Unnamed'),
+        "task_type": "classification" if "Classification" in config.config.get('optimizer', '') else "regression",
+        "config": config.config,
+        "scoring": scoring,
+        "save_dir": config.save_dir
+    }
+    artifacts.save_run_summary(run_summary)
+    print(f"\nSaved artifacts to {config.save_dir}")
 
 
     if config['test_model']:
