@@ -6,9 +6,8 @@ from abc import abstractmethod
 
 
 class BaseOptimizer():
-    def __init__(self, model, X_train, y_train, search_method, config):
-        self.X_train = X_train
-        self.y_train = y_train
+    def __init__(self, model, data_loader, search_method, config):
+        self.X_train, self.y_train = data_loader.get_data()
         self.model = model
         self.search_method = search_method
         self.save_dir = config.save_dir

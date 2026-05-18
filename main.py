@@ -11,11 +11,10 @@ import sklearn.model_selection as model_selection_
 
 def main(config):
 
-    data_loader = config.init_obj('data_loader', data_loaders_)
-    X_train, y_train = data_loader.get_train_data()
+    data_loader = config.init_obj('data_loader', data_loaders_, **{'training':True})
     model = config.init_obj('model', models_).created_model()
     cross_val = config.init_obj('cross_validation', model_selection_)
-    mnt, scoring = config['score'].split()
+    mnt, scoring = config.mnt, config.scoring
 
     search_method_params = {
         'estimator': model,
@@ -27,8 +26,7 @@ def main(config):
 
     Optimizer = config.import_module('optimizer', optimizers_)
     optim = Optimizer(model=model,
-                      X_train=X_train,
-                      y_train=y_train,
+                      data_loader=data_loader,
                       search_method=search_method,
                       scoring=scoring,
                       mnt=mnt,
@@ -38,7 +36,8 @@ def main(config):
 
 
     if config['test_model']:
-        X_test, y_test = data_loader.get_test_data()
+        data_loader = config.init_obj('data_loader', data_loaders_, **{'training':False})
+        X_test, y_test = data_loader.get_data()
         model = optim.load_model()
         y_pred = model.predict(X_test)
         test_report = optim.create_test_report(y_test, y_pred)

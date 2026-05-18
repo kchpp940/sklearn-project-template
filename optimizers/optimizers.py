@@ -4,10 +4,10 @@ from sklearn.metrics import classification_report, mean_absolute_error
 
 
 class OptimizerClassification(BaseOptimizer):
-    def __init__(self, model, X_train, y_train, search_method, scoring, mnt, config):
+    def __init__(self, model, data_loader, search_method, scoring, mnt, config):
         self.scoring = scoring
         self.mnt = mnt
-        super().__init__(model, X_train, y_train, search_method, config)
+        super().__init__(model, data_loader, search_method, config)
 
     def fitted_model(self, cor):
         clf_results = cor.cv_results_
@@ -16,8 +16,10 @@ class OptimizerClassification(BaseOptimizer):
 
         if self.mnt == 'min':
             sort_idx = np.argsort(means)
-        if self.mnt == 'max':
+        elif self.mnt == 'max':
             sort_idx = np.argsort(means)[::-1]
+        else:
+            raise ValueError(f"Invalid optimization direction: '{self.mnt}'. Must be 'max' or 'min'")
 
         params_sorted = params[sort_idx]
         self.model.set_params(**params_sorted[0]) # define the best model
@@ -36,8 +38,10 @@ class OptimizerClassification(BaseOptimizer):
 
         if self.mnt == 'min':
             sort_idx = np.argsort(means)
-        if self.mnt == 'max':
+        elif self.mnt == 'max':
             sort_idx = np.argsort(means)[::-1]
+        else:
+            raise ValueError(f"Invalid optimization direction: '{self.mnt}'. Must be 'max' or 'min'")
 
         indexes = np.arange(len(means))
 
@@ -67,10 +71,10 @@ class OptimizerClassification(BaseOptimizer):
 
 
 class OptimizerRegression(BaseOptimizer):
-    def __init__(self, model, X_train, y_train, search_method, scoring, mnt, config):
+    def __init__(self, model, data_loader, search_method, scoring, mnt, config):
         self.scoring = scoring
         self.mnt = mnt
-        super().__init__(model, X_train, y_train, search_method, config)
+        super().__init__(model, data_loader, search_method, config)
 
     def fitted_model(self, cor):
         clf_results = cor.cv_results_
@@ -79,8 +83,10 @@ class OptimizerRegression(BaseOptimizer):
 
         if self.mnt == 'min':
             sort_idx = np.argsort(means)
-        if self.mnt == 'max':
+        elif self.mnt == 'max':
             sort_idx = np.argsort(means)[::-1]
+        else:
+            raise ValueError(f"Invalid optimization direction: '{self.mnt}'. Must be 'max' or 'min'")
 
         params_sorted = params[sort_idx]
         self.model.set_params(**params_sorted[0]) # define the best model
@@ -99,8 +105,10 @@ class OptimizerRegression(BaseOptimizer):
 
         if self.mnt == 'min':
             sort_idx = np.argsort(means)
-        if self.mnt == 'max':
+        elif self.mnt == 'max':
             sort_idx = np.argsort(means)[::-1]
+        else:
+            raise ValueError(f"Invalid optimization direction: '{self.mnt}'. Must be 'max' or 'min'")
 
         indexes = np.arange(len(means))
 

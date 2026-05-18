@@ -143,7 +143,7 @@ Config files are in `.json` format. Example of such config is shown below:
         }
     },
 
-    "score": "max balanced_accuracy",     // mode and metrics used for scoring
+    "score": "max balanced_accuracy",     // optimization direction and metric, format: "max|min metric_name"
     "test_model": true,     // if model is tested after training
     "debug": false,         // debug model architecture
     "save_dir": "saved/"    // directory of saved reports, models and configs
@@ -151,7 +151,34 @@ Config files are in `.json` format. Example of such config is shown below:
 
 ```
 
-Additional parameters can be added to config file. See `scikit-learn` documentation for description of tuned parameters, search method and cross validation. Possible metrics for model evaluation could be found [here](https://scikit-learn.org/stable/modules/model_evaluation.html).
+### Score configuration format
+
+The `score` field specifies the optimization direction and evaluation metric. It must follow the format:
+
+```
+"<direction> <metric>"
+```
+
+- **direction**: Must be either `max` (maximize the metric) or `min` (minimize the metric). Case-insensitive.
+- **metric**: Must be a valid scikit-learn scoring metric name.
+
+**Valid examples:**
+```json
+"score": "max balanced_accuracy"
+"score": "max neg_mean_absolute_error"
+"score": "min neg_mean_squared_error"
+"score": "MAX accuracy"
+```
+
+**Common classification metrics:**
+`accuracy`, `balanced_accuracy`, `f1`, `f1_macro`, `f1_micro`, `precision`, `recall`, `roc_auc`, `matthews_corrcoef`
+
+**Common regression metrics:**
+`neg_mean_absolute_error`, `neg_mean_squared_error`, `neg_root_mean_squared_error`, `r2`, `explained_variance`
+
+> **Note**: For regression metrics that are errors (lower is better), use the `neg_` prefixed versions with `max` direction, or use the non-prefixed name with `min` direction. All valid scorer names can be found in [scikit-learn documentation](https://scikit-learn.org/stable/modules/model_evaluation.html).
+
+Additional parameters can be added to config file. See `scikit-learn` documentation for description of tuned parameters, search method and cross validation.
 
 ### Pipeline
 Methods added to config pipeline must be first defined in `models/__init__.py` file. For previous example of config file the following must be added:
@@ -230,27 +257,14 @@ number of repeats in cross validation option is `('cross_validation', 'args', 'n
 
 * **Usage**
 
-    Inherit `BaseDataLoader` and pass your data directly to the parent constructor. The loader instance holds its own data state, so multiple loader instances are fully independent.
-
-    If you only have a single dataset, pass `X_data` and `y_data` with `X_data_test=None, y_data_test=None`. The base loader will create train/test split according to the `test_split` parameter from config.
-
-    If you have pre-split data, pass both `X_data, y_data` (training set) and `X_data_test, y_data_test` (test set) directly.
+    Loaded data must be assigned to data_handler (dh) in appropriate manner. If dh.X_data_test and dh.y_data_test are not assigned in advance, train/test split could be created by base data loader. In case `"test_split":0.0` is set in config file, whole dataset is used for training. Another option is to assign both train and test sets as shown below. In this case train data will be used for optimization and test data will be used for evaluation of a model.
 
     ```python
-    from base import BaseDataLoader
-    from sklearn.model_selection import train_test_split
-
-    class MyDataLoader(BaseDataLoader):
-        def __init__(self, data_path, shuffle, test_split, random_state, stratify):
-            X, y = load_my_data()
-            X_train, X_test, y_train, y_test = train_test_split(
-                X, y, test_size=0.2, random_state=1, shuffle=True
-            )
-            super().__init__(X_train, y_train, X_test, y_test,
-                           shuffle, test_split, random_state, stratify)
+    data_handler.X_data = X_train
+    data_handler.y_data = y_train
+    data_handler.X_data_test = X_test
+    data_handler.y_data_test = y_test
     ```
-
-    After instantiation, use `loader.get_train_data()` and `loader.get_test_data()` to access the data.
 * **Example**
 
   Please refer to `data_loaders/data_loaders.py` for data loading example.
