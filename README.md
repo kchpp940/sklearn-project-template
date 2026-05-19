@@ -48,8 +48,16 @@ python -m pip install -r requirements.txt
   │   └── base_optimizer.py
   │
   ├── configs/ - holds configuration for training and testing
-  │   ├── config_classification.json
-  │   └── config_regression.json
+  │   ├── base/ - base configuration templates
+  │   │   └── base.json
+  │   ├── templates/ - scenario-specific configuration templates
+  │   │   ├── classification.json
+  │   │   └── regression.json
+  │   └── examples/ - example configurations with only differences
+  │       ├── classification_grid.json
+  │       ├── classification_bayes.json
+  │       ├── classification_union.json
+  │       └── regression_random.json
   │
   ├── data/ - default directory for storing input data
   │
@@ -78,54 +86,12 @@ python -m pip install -r requirements.txt
   ```
 
 ## Usage
-Models in this repo are trained on two well-known datasets: iris and california housing. First is used for classification and second for regression problem.
-
-### Unified CLI
-
-The project provides a unified CLI (`cli.py`) with three commands: `train`, `predict`, and `summarize-run`.
-
-#### Train a model
-```sh
-python cli.py train -c configs/config_classification.json
-```
+Models in this repo are trained on two well-known datasets: iris and boston. First is used for classification and second for regression problem.
 
 Run regression:
-```sh
-python cli.py train -c configs/config_regression.json
-```
-
-#### Run prediction with a trained model
-After training, you can run predictions on the test set using the saved model:
-```sh
-python cli.py predict -r saved/Classification/0519_143000
-```
-
-With probability output:
-```sh
-python cli.py predict -r saved/Classification/0519_143000 --probability
-```
-
-Save predictions to a custom path:
-```sh
-python cli.py predict -r saved/Classification/0519_143000 -o output/my_predictions.json
-```
-
-#### Summarize a training run
-Get a summary of a completed training run:
-```sh
-python cli.py summarize-run -r saved/Classification/0519_143000
-```
-
-Save summary to a file:
-```sh
-python cli.py summarize-run -r saved/Classification/0519_143000 -o summary.txt
-```
-
-### Legacy usage (main.py)
-The original `main.py` is still available for backwards compatibility:
-```sh
-python main.py -c configs/config_classification.json
-```
+   ```sh
+python main.py -c configs/config_regression.json
+   ```
 
 ### Config file format
 Config files are in `.json` format. Example of such config is shown below:

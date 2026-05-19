@@ -1,0 +1,23 @@
+{
+    "_inherit": ["templates/regression.json"],
+
+    "model": {
+        "args": {
+            "pipeline": ["scaler", "PCA", "ridge"]
+        }
+    },
+
+    "tuned_parameters": [{
+        "PCA__n_components": [5, 10],
+        "ridge__solver": ["svd", "cholesky", "lsqr", "sag"],
+        "ridge__alpha": ["RS", 1e-5, 100],
+        "ridge__fit_intercept": [true, false]
+    }],
+
+    "search_method": {
+        "type": "RandomizedSearchCV",
+        "args": {
+            "n_iter": 20
+        }
+    }
+}
