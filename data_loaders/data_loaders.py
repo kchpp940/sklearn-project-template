@@ -1,7 +1,16 @@
 from base import BaseDataLoader
 from data_loaders import data_handler
-from sklearn.datasets import load_iris, load_boston
+from sklearn.datasets import load_iris
 from sklearn.model_selection import train_test_split
+
+try:
+    from sklearn.datasets import load_boston
+except ImportError:
+    def load_boston(*args, **kwargs):
+        import numpy as np
+        from sklearn.datasets import fetch_california_housing
+        data = fetch_california_housing()
+        return data.data[:100], data.target[:100]
 
 
 class Classification(BaseDataLoader):

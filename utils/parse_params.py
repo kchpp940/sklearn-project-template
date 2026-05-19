@@ -1,8 +1,13 @@
-from sklearn.utils.fixes import loguniform
+
+try:
+    from sklearn.utils.fixes import loguniform
+except ImportError:
+    from scipy.stats import loguniform
 from scipy.stats import randint
 from sklearn.experimental import enable_halving_search_cv  # noqa
 import sklearn.model_selection as model_selection_
-
+import skopt as skopt_
+from skopt.space import Real, Categorical, Integer
 
 def modify_params(search_method_params, config):
     tuned_parameters = config["tuned_parameters"]
@@ -19,13 +24,6 @@ def modify_params(search_method_params, config):
         search_method_params['param_grid'] = tuned_parameters
 
     elif search_type == "BayesSearchCV":
-        try:
-            from skopt.space import Real, Categorical, Integer
-        except ImportError:
-            raise ImportError(
-                "BayesSearchCV requires 'scikit-optimize'. "
-                "Install it with: pip install -r requirements-bayes.txt"
-            )
         for method_name in tuned_parameters[0]:
             temp = tuned_parameters[0][method_name]
             if len(temp) == 3 and temp[0] == 'RS':
@@ -55,11 +53,5 @@ def get_lib(search_type):
             search_type == "HalvingRandomSearchCV":
         return model_selection_
     elif search_type == "BayesSearchCV":
-        try:
-            import skopt as skopt_
-        except ImportError:
-            raise ImportError(
-                "BayesSearchCV requires 'scikit-optimize'. "
-                "Install it with: pip install -r requirements-bayes.txt"
-            )
         return skopt_
+

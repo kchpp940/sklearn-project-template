@@ -3,6 +3,7 @@ import pickle
 from sklearn.utils import shuffle
 import numpy as np
 from abc import abstractmethod
+from utils.logger import get_logger, set_stage
 
 
 class BaseOptimizer():
@@ -15,26 +16,37 @@ class BaseOptimizer():
         self.config = config
 
     def _perform_grid_search(self):
-        # sorted(sklearn.metrics.SCORERS.keys()) -> get available metrics
+        logger = get_logger()
+        set_stage('grid_search')
+        logger.info("Starting grid search...")
         self.search_method.fit(self.X_train, self.y_train)
+        logger.info("Grid search completed.")
         return self.search_method
 
     def _save_model(self, model):
+        logger = get_logger()
+        set_stage('model_save')
         save_path = os.path.join(self.save_dir, "model.pkl")
         with open(save_path,'wb') as f:
             pickle.dump(model, f)
+        logger.info(f"Model saved to {save_path}")
 
     def load_model(self):
+        logger = get_logger()
+        set_stage('model_load')
         load_path = os.path.join(self.save_dir, "model.pkl")
         with open(load_path, 'rb') as f:
             model = pickle.load(f)
-            print(model)
+            logger.info(f"Loaded model: {model}")
         return model
 
     def save_report(self, report, name_txt):
+        logger = get_logger()
+        set_stage('report_save')
         save_path = os.path.join(self.save_dir, name_txt)
         with open(save_path, "w") as text_file:
             text_file.write(report)
+        logger.info(f"Report saved to {save_path}")
 
     def optimize(self):
         if self.debug:
@@ -43,13 +55,19 @@ class BaseOptimizer():
             self._debug_false()
 
     def _debug_false(self):
+        logger = get_logger()
+        set_stage('training')
         gs = self._perform_grid_search()
         model = self.fitted_model(gs)
         train_report = self.create_train_report(gs)
         self._save_model(model)
         self.save_report(train_report, "report_train.txt")
+        set_stage('completed')
+        logger.info("Training pipeline completed successfully.")
 
     def _debug_true(self):
+        logger = get_logger()
+        set_stage('debug')
         x = self.X_train
         y = self.y_train
         # for each parameter take just the first element from param_grid
@@ -60,9 +78,9 @@ class BaseOptimizer():
 
             self.model.set_params(**param_grid)
 
-            print("-----------------------------------------------------------------")
-            print("Model architecture:")
-            print("input: {}".format(x.shape))
+            logger.info("-----------------------------------------------------------------")
+            logger.info("Model architecture:")
+            logger.info(f"input: {x.shape}")
             for layer in self.model:
                 if hasattr(layer, "fit_transform"):
                     x = layer.fit_transform(x,y)
@@ -71,12 +89,12 @@ class BaseOptimizer():
                     x = layer.predict(x)
                 else:
                     x = np.array([])
-                    print(f"Warning: {layer} layer dimensions wrong!")
+                    logger.warning(f"{layer} layer dimensions wrong!")
 
-                print("layer {}: {}".format(layer, x.shape))
-            print("-----------------------------------------------------------------")
+                logger.info(f"layer {layer}: {x.shape}")
+            logger.info("-----------------------------------------------------------------")
         else:
-            print("\n Error: Debug option only available for GridSearch")
+            logger.error("Debug option only available for GridSearch")
         quit()
 
     def create_train_report(self, cor):

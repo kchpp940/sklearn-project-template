@@ -36,6 +36,18 @@ class ConfigParser:
 
         self._debug = self.config['debug']
 
+        from utils.logger import PipelineLogger
+        exper_name = self.config['name']
+        self._logger = PipelineLogger().init_logger(
+            config_name=exper_name,
+            save_dir=self.save_dir,
+            debug=self._debug
+        )
+
+    @property
+    def logger(self):
+        return self._logger
+
 
     @classmethod
     def from_args(cls, args, options=''):

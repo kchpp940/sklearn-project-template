@@ -7,6 +7,8 @@ from collections import OrderedDict
 
 
 def read_csv(data_path):
+    from utils.logger import get_logger
+    logger = get_logger()
     with open(data_path, mode='r') as csv_file:
         csv_reader = csv.reader(csv_file)
 
@@ -15,7 +17,7 @@ def read_csv(data_path):
         for row in csv_reader:
             line_count += 1
             data_list.append(row)
-        print(f'Processed {line_count} lines.')
+        logger.info(f'Processed {line_count} lines from {data_path}.')
     return data_list
 
 def read_json(fname):
