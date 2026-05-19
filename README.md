@@ -78,16 +78,54 @@ python -m pip install -r requirements.txt
   ```
 
 ## Usage
-Models in this repo are trained on two well-known datasets: iris and boston. First is used for classification and second for regression problem.
+Models in this repo are trained on two well-known datasets: iris and california housing. First is used for classification and second for regression problem.
 
-Run classification:
-   ```sh
-python main.py -c configs/config_classification.json
-   ```
+### Unified CLI
+
+The project provides a unified CLI (`cli.py`) with three commands: `train`, `predict`, and `summarize-run`.
+
+#### Train a model
+```sh
+python cli.py train -c configs/config_classification.json
+```
+
 Run regression:
-   ```sh
-python main.py -c configs/config_regression.json
-   ```
+```sh
+python cli.py train -c configs/config_regression.json
+```
+
+#### Run prediction with a trained model
+After training, you can run predictions on the test set using the saved model:
+```sh
+python cli.py predict -r saved/Classification/0519_143000
+```
+
+With probability output:
+```sh
+python cli.py predict -r saved/Classification/0519_143000 --probability
+```
+
+Save predictions to a custom path:
+```sh
+python cli.py predict -r saved/Classification/0519_143000 -o output/my_predictions.json
+```
+
+#### Summarize a training run
+Get a summary of a completed training run:
+```sh
+python cli.py summarize-run -r saved/Classification/0519_143000
+```
+
+Save summary to a file:
+```sh
+python cli.py summarize-run -r saved/Classification/0519_143000 -o summary.txt
+```
+
+### Legacy usage (main.py)
+The original `main.py` is still available for backwards compatibility:
+```sh
+python main.py -c configs/config_classification.json
+```
 
 ### Config file format
 Config files are in `.json` format. Example of such config is shown below:

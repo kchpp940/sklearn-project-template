@@ -20,7 +20,7 @@ class OptimizerClassification(BaseOptimizer):
             sort_idx = np.argsort(means)[::-1]
 
         params_sorted = params[sort_idx]
-        self.model.set_params(**params_sorted[0])
+        self.model.set_params(**params_sorted[0]) # define the best model
         self.model.fit(self.X_train, self.y_train)
 
         return self.model
@@ -65,6 +65,7 @@ class OptimizerClassification(BaseOptimizer):
         return test_report
 
 
+
 class OptimizerRegression(BaseOptimizer):
     def __init__(self, model, data_loader, search_method, scoring, mnt, config):
         self.scoring = scoring
@@ -82,7 +83,7 @@ class OptimizerRegression(BaseOptimizer):
             sort_idx = np.argsort(means)[::-1]
 
         params_sorted = params[sort_idx]
-        self.model.set_params(**params_sorted[0])
+        self.model.set_params(**params_sorted[0]) # define the best model
         self.model.fit(self.X_train, self.y_train)
 
         return self.model

@@ -3,8 +3,6 @@ import pickle
 from sklearn.utils import shuffle
 import numpy as np
 from abc import abstractmethod
-from utils import save_text_report, save_visualization, finalize_run, init_run_summary
-from utils.visualization import get_visualization_generators
 
 
 class BaseOptimizer():
@@ -15,15 +13,15 @@ class BaseOptimizer():
         self.save_dir = config.save_dir
         self.debug = config.debug
         self.config = config
-        init_run_summary(self.save_dir)
 
     def _perform_grid_search(self):
+        # sorted(sklearn.metrics.SCORERS.keys()) -> get available metrics
         self.search_method.fit(self.X_train, self.y_train)
         return self.search_method
 
     def _save_model(self, model):
         save_path = os.path.join(self.save_dir, "model.pkl")
-        with open(save_path, 'wb') as f:
+        with open(save_path,'wb') as f:
             pickle.dump(model, f)
 
     def load_model(self):
@@ -33,28 +31,10 @@ class BaseOptimizer():
             print(model)
         return model
 
-    def save_report(self, report, name_txt, y_true=None, y_pred=None):
-        save_text_report(self.save_dir, report, name_txt)
-
-        if self.config.get('save_visualizations', False) and y_true is not None and y_pred is not None:
-            self._generate_visualizations(y_true, y_pred)
-
-    def _generate_visualizations(self, y_true, y_pred):
-        task_type = self._get_task_type()
-        generators = get_visualization_generators(task_type, y_true, y_pred)
-        for name, plot_func, description in generators:
-            save_visualization(self.save_dir, plot_func, name, description)
-
-    def _get_task_type(self):
-        optimizer_name = self.config['optimizer']
-        if 'Classification' in optimizer_name:
-            return 'classification'
-        elif 'Regression' in optimizer_name:
-            return 'regression'
-        return None
-
-    def finalize_run(self):
-        finalize_run(self.save_dir)
+    def save_report(self, report, name_txt):
+        save_path = os.path.join(self.save_dir, name_txt)
+        with open(save_path, "w") as text_file:
+            text_file.write(report)
 
     def optimize(self):
         if self.debug:
@@ -68,11 +48,11 @@ class BaseOptimizer():
         train_report = self.create_train_report(gs)
         self._save_model(model)
         self.save_report(train_report, "report_train.txt")
-        self.finalize_run()
 
     def _debug_true(self):
         x = self.X_train
         y = self.y_train
+        # for each parameter take just the first element from param_grid
         if hasattr(self.search_method, "param_grid"):
             param_grid = self.search_method.param_grid[0].copy()
             for param in param_grid.keys():
@@ -100,11 +80,16 @@ class BaseOptimizer():
         quit()
 
     def create_train_report(self, cor):
+        '''Should return report from training'''
         return "Train report not configured."
 
     def create_test_report(self, y_test, y_pred):
+        '''Should return report from testing'''
         return "Test report not configured."
 
     @abstractmethod
     def fitted_model(self, cor):
+        '''Should return fitted model'''
         raise NotImplementedError
+
+
