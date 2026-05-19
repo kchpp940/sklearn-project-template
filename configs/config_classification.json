@@ -52,6 +52,7 @@
     "score": "max balanced_accuracy",
     "test_model": true,
     "debug": false,
-    "save_dir": "saved/"
+    "save_dir": "saved/",
+    "save_visualizations": false
 
 }

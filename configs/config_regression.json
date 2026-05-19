@@ -53,6 +53,7 @@
     "score": "max neg_mean_absolute_error",
     "test_model": true,
     "debug": false,
-    "save_dir": "saved/"
+    "save_dir": "saved/",
+    "save_visualizations": false
 
 }

@@ -41,8 +41,8 @@ def main(config):
         model = optim.load_model()
         y_pred = model.predict(X_test)
         test_report = optim.create_test_report(y_test, y_pred)
-        optim.save_report(test_report, 'report_test.txt')
-        optim.add_test_metrics_to_summary(y_test, y_pred)
+        optim.save_report(test_report, 'report_test.txt', y_true=y_test, y_pred=y_pred)
+        optim.finalize_run()
 
 
 if __name__ == '__main__':
