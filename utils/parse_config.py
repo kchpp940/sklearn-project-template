@@ -7,90 +7,31 @@ from datetime import datetime
 from utils import read_json, write_json
 
 
-def _deep_merge(base, override):
-    if not isinstance(base, dict) or not isinstance(override, dict):
-        return override
-    result = base.copy()
-    for key, value in override.items():
-        if key in result and isinstance(result[key], dict) and isinstance(value, dict):
-            result[key] = _deep_merge(result[key], value)
-        else:
-            result[key] = value
-    return result
-
-
-def _resolve_config_path(inherit_path, current_cfg_path, configs_root):
-    candidate = configs_root / inherit_path
-    if candidate.exists():
-        return candidate.resolve()
-    candidate = current_cfg_path.parent / inherit_path
-    if candidate.exists():
-        return candidate.resolve()
-    return None
-
-
-def _resolve_inheritance(config, cfg_path, visited=None):
-    cfg_path = Path(cfg_path).resolve()
-    if visited is None:
-        visited = set()
-    if str(cfg_path) in visited:
-        raise ValueError(f"Circular inheritance detected involving: {cfg_path}")
-    visited.add(str(cfg_path))
-    if "_inherit" not in config:
-        return config
-    inherit_paths = config["_inherit"]
-    if not isinstance(inherit_paths, list):
-        inherit_paths = [inherit_paths]
-    merged = {}
-    configs_root = cfg_path.parent.parent
-    for inherit_path in inherit_paths:
-        inherit_file = _resolve_config_path(inherit_path, cfg_path, configs_root)
-        if inherit_file is None:
-            raise FileNotFoundError(
-                f"Parent config not found: '{inherit_path}' (referenced from {cfg_path}). "
-                f"Tried: {configs_root / inherit_path}, {cfg_path.parent / inherit_path}"
-            )
-        parent_config = read_json(inherit_file)
-        parent_resolved = _resolve_inheritance(parent_config, inherit_file, visited.copy())
-        merged = _deep_merge(merged, parent_resolved)
-    config_copy = config.copy()
-    del config_copy["_inherit"]
-    merged = _deep_merge(merged, config_copy)
-    return merged
-
-
-def _load_config_with_inheritance(cfg_path):
-    cfg_path = Path(cfg_path).resolve()
-    if not cfg_path.exists():
-        raise FileNotFoundError(f"Config file not found: {cfg_path}")
-    config = read_json(cfg_path)
-    return _resolve_inheritance(config, cfg_path)
-
-
 class ConfigParser:
-    def __init__(self, config, modification=None, run_id=None, cfg_path=None):
+    def __init__(self, config, modification=None, run_id=None):
         """
         class to parse configuration json file. Handles hyperparameters for training, initializations of modules, checkpoint saving
         and logging module.
         :param config: Dict containing configurations, hyperparameters for training. contents of `config.json` file for example.
         :param modification: Dict keychain:value, specifying position values to be replaced from config dict.
         :param run_id: Unique Identifier for training processes. Used to save checkpoints and training log. Timestamp is being used as default
-        :param cfg_path: Path to the config file, used for resolving inheritance.
         """
-        if cfg_path is not None:
-            config = _resolve_inheritance(config, cfg_path)
+        # load config file and apply modification
         self._config = _update_config(config, modification)
 
+        # set save_dir where trained model and log will be saved.
         save_dir = Path(self.config['save_dir'])
 
         exper_name = self.config['name']
-        if run_id is None:
+        if run_id is None: # use timestamp as default run-id
             run_id = datetime.now().strftime(r'%m%d_%H%M%S')
         self._save_dir = save_dir / exper_name / run_id
 
+        # make directory for saving checkpoints and log.
         exist_ok = run_id == ''
         self.save_dir.mkdir(parents=True, exist_ok=exist_ok)
 
+        # save updated config file to the checkpoint dir
         write_json(self.config, self.save_dir / 'config.json')
 
         self._debug = self.config['debug']
@@ -112,8 +53,9 @@ class ConfigParser:
 
         config = read_json(cfg_fname)
 
+        # parse custom cli options into dictionary
         modification = {opt.target : getattr(args, _get_opt_name(opt.flags)) for opt in options}
-        return cls(config, modification, cfg_path=cfg_fname)
+        return cls(config, modification)
 
     def init_obj(self, name, module, *args, **kwargs):
         """

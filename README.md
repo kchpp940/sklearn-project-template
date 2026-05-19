@@ -48,16 +48,8 @@ python -m pip install -r requirements.txt
   │   └── base_optimizer.py
   │
   ├── configs/ - holds configuration for training and testing
-  │   ├── base/ - base configuration templates
-  │   │   └── base.json
-  │   ├── templates/ - scenario-specific configuration templates
-  │   │   ├── classification.json
-  │   │   └── regression.json
-  │   └── examples/ - example configurations with only differences
-  │       ├── classification_grid.json
-  │       ├── classification_bayes.json
-  │       ├── classification_union.json
-  │       └── regression_random.json
+  │   ├── config_classification.json
+  │   └── config_regression.json
   │
   ├── data/ - default directory for storing input data
   │
@@ -88,6 +80,10 @@ python -m pip install -r requirements.txt
 ## Usage
 Models in this repo are trained on two well-known datasets: iris and boston. First is used for classification and second for regression problem.
 
+Run classification:
+   ```sh
+python main.py -c configs/config_classification.json
+   ```
 Run regression:
    ```sh
 python main.py -c configs/config_regression.json

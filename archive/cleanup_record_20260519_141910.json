@@ -1,0 +1,58 @@
+{
+    "cleanup_time": "2026-05-19 14:19:10",
+    "saved_dir": "saved",
+    "archive_dir": "archive",
+    "expire_days": 30,
+    "dry_run": true,
+    "total_processed": 5,
+    "archived": 0,
+    "deleted": 4,
+    "skipped": 1,
+    "details": [
+        {
+            "path": "saved/Classification/test",
+            "experiment": "Classification",
+            "run_id": "test",
+            "action": "delete",
+            "category": "incomplete",
+            "reason": "Missing files: model.pkl, run_summary.json",
+            "success": true
+        },
+        {
+            "path": "saved/TestSummary/0518_120921",
+            "experiment": "TestSummary",
+            "run_id": "0518_120921",
+            "action": "keep",
+            "category": null,
+            "reason": null,
+            "success": true
+        },
+        {
+            "path": "saved/TestRun/0519_143000",
+            "experiment": "TestRun",
+            "run_id": "0519_143000",
+            "action": "delete",
+            "category": "incomplete",
+            "reason": "Missing files: model.pkl, run_summary.json",
+            "success": true
+        },
+        {
+            "path": "saved/Regression/test",
+            "experiment": "Regression",
+            "run_id": "test",
+            "action": "delete",
+            "category": "incomplete",
+            "reason": "Missing files: model.pkl, run_summary.json",
+            "success": true
+        },
+        {
+            "path": "saved/TestQuick/0519_110215",
+            "experiment": "TestQuick",
+            "run_id": "0519_110215",
+            "action": "delete",
+            "category": "incomplete",
+            "reason": "Missing files: run_summary.json",
+            "success": true
+        }
+    ]
+}
