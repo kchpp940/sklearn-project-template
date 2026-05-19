@@ -17,30 +17,67 @@
 
 ## Getting Started
 
-To get a local copy up and running follow steps below.
-### Requirements
-* Python >= `3.7`
-* Packages included in `requirements.txt` file
-* (Anaconda for easy installation)
+### Environment
+* Python >= 3.8, < 3.11
+* pip >= 21.0 or Conda
 
-### Install dependencies
+### Dependencies
 
-Create and activate virtual environment:
+| File | Purpose |
+|------|---------|
+| `requirements.txt` | Core |
+| `requirements-bayes.txt` | Optional: `BayesSearchCV` |
+| `requirements-visualization.txt` | Optional: visualization |
+| `requirements-full.txt` | All |
+| `environment.yml` | Conda core env |
+
+### Install
+
 ```sh
-conda create -n yourenvname python=3.7
-conda activate yourenvname
+# pip + venv
+python -m venv .venv
+source .venv/bin/activate          # macOS/Linux
+# .venv\Scripts\Activate.ps1      # Windows
+pip install -r requirements.txt
+
+# or Conda
+conda env create -f environment.yml
+conda activate sklearn-template
 ```
 
-Install packages:
+### Check
+
 ```sh
-python -m pip install -r requirements.txt
+python check_env.py
 ```
+
+### Run
+
+```sh
+python main.py -c configs/config_classification.json
+python main.py -c configs/config_regression.json
+python main.py -c configs/config_classification_bayes.json  # needs bayes deps
+python main.py -c configs/config_unions.json
+```
+
+### Troubleshooting
+
+Run `python check_env.py` first.
+
+- `ImportError: No module named 'skopt'` → `pip install -r requirements-bayes.txt`
+- Module not found for custom imports → run from project root, or `export PYTHONPATH=/path/to/project:$PYTHONPATH`
 
 ## Folder Structure
   ```
   sklearn-project-template/
   │
   ├── main.py - main script to start training and (optionally) testing
+  ├── check_env.py - environment dependency checker
+  ├── requirements.txt - core dependencies
+  ├── requirements-bayes.txt - optional: Bayesian search dependencies
+  ├── requirements-visualization.txt - optional: visualization dependencies
+  ├── requirements-full.txt - all dependencies
+  ├── environment.yml - conda environment config
   │
   ├── base/ - abstract base classes
   │   ├── base_data_loader.py
@@ -216,7 +253,7 @@ you can change some of them using CLI flags.
 ]
   ```
 `target` argument should be sequence of keys, which are used to access that option in the config dict. In this example, `target`
-number of repeats in cross validation option is `('cross_validation', 'args', 'n_repeats')` because `config['cross_validation']['args']['n_repeats']` points to number of repeats.
+number of repeats in cross validation option is `('cross_validation', 'args', 'n_repeats') because `config['cross_validation']['args']['n_repeats']` points to number of repeats.
 
 
 ### Data Loader
@@ -394,4 +431,3 @@ Set python path in vscode workspace settings, e.g.:
    ```sh
    "python.pythonPath": "C:\\Users\\janezla\\Anaconda3\\envs\\yourenvname\\python"
    ``` -->
-
